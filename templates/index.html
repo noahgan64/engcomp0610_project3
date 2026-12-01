@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pick Six</title>
+</head>
+<body>
+  <h1>Pick Six</h1>
+  <div id="clues"></div>
+  <button id="next">Show next clue</button>
+
+  <script>
+    let n = 0;
+
+    document.getElementById("next").addEventListener("click", async function () {
+      const response = await fetch("/api/clue?n=" + n);
+      const data = await response.json();
+      document.getElementById("clues").innerHTML += "<p>" + data.text + "</p>";
+      n = n + 1;
+    });
+  </script>
+</body>
+</html>
