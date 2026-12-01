@@ -1,9 +1,10 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import pandas as pd
 from datetime import date
 
 app = Flask(__name__)
 players = pd.read_csv("data/players.csv")
+clue_order = ["position", "career_stat", "draft_year", "teams", "college", "jersey_number"]
 
 @app.route("/api/puzzle")
 def puzzle():
@@ -11,3 +12,11 @@ def puzzle():
     row_number = day_number % len(players)
     todays_player = players.iloc[row_number]
     return jsonify({"position": todays_player["position"]})
+@app.route("/api/clue")
+def clue():
+    n = int(request.args.get("n", 0))
+    todays_player = players.iloc[date.today().toordinal() % len(players)]
+    if n >= len(clue_order):
+        return jsonify({"error": "no more clues"}), 400
+    column = clue_order[n]
+    return jsonify({"label": column, "text": str(todays_player[column])})
