@@ -21,6 +21,7 @@
     const totalClues = 6;
 let clues = [];
 let wrongGuesses =[];
+let gameOver = false;
 
 function draw() {
   let html = "";
@@ -46,6 +47,7 @@ async function loadClue() {
   clues.push(data.text);
 }
 document.getElementById("submit").addEventListener("click", async function () {
+  if (gameOver) return;
   const input = document.getElementById("guess");
   const typed = input.value.trim();
   if (typed === "") return;
@@ -55,9 +57,14 @@ document.getElementById("submit").addEventListener("click", async function () {
   input.value = "";
 
   if (data.correct) {
-    document.getElementById("message").innerText = "Correct!";
+    gameOver = true;
+    document.getElementById("message").innerText = "Correct! You got it in " + (wrongGuesses.length + 1) + " guesses.";
   } else {
     wrongGuesses.push(typed);
+    if (wrongGuesses.length >= totalClues) {
+      gameOver = true;
+      document.getElementById("message").innerText = "Almost..."
+    } else{}
     await loadClue();
   }
   draw();
