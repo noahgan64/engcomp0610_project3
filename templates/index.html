@@ -20,6 +20,7 @@
   <script>
     const totalClues = 6;
 let clues = [];
+let wrongGuesses =[];
 
 function draw() {
   let html = "";
@@ -31,6 +32,12 @@ function draw() {
     }
   }
   document.getElementById("clues").innerHTML = html;
+
+  let wrongHtml = "";
+  for (const g of wrongGuesses) {
+    wrongHtml += "<p>❌ " + g + "</p>";
+  }
+  document.getElementById("wrong").innerHTML = wrongHtml;
 }
 
 async function loadClue() {
@@ -38,7 +45,23 @@ async function loadClue() {
   const data = await response.json();
   clues.push(data.text);
 }
+document.getElementById("submit").addEventListener("click", async function () {
+  const input = document.getElementById("guess");
+  const typed = input.value.trim();
+  if (typed === "") return;
 
+  const response = await fetch("/api/guess?name=" + encodeURIComponent(typed));
+  const data = await response.json();
+  input.value = "";
+
+  if (data.correct) {
+    document.getElementById("message").innerText = "Correct!";
+  } else {
+    wrongGuesses.push(typed);
+    await loadClue();
+  }
+  draw();
+});
 async function start() {
   await loadClue();
   draw();
