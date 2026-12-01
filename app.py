@@ -25,3 +25,10 @@ def clue():
         return jsonify({"error": "no more clues"}), 400
     column = clue_order[n]
     return jsonify({"label": column, "text": str(todays_player[column])})
+
+@app.route("/api/guess")
+def guess():
+    typed = request.args.get("name", "").strip().lower()
+    todays_player = players.iloc[date.today().toordinal() % len(players)]
+    correct = typed == todays_player["name"].lower()
+    return jsonify({"correct":correct})

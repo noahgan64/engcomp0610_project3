@@ -5,20 +5,45 @@
 </head>
 <body>
   <h1>Pick Six</h1>
-  <div id="clues"></div>
-  <input id="guess" type="text" placeholder="Type a player name">
-  <button id="submit">Guess</button>
-  <button id="next">Show next clue</button>
+
+  <div style="display: flex; gap: 40px;">
+    <div style="flex: 1;">
+      <input id="guess" type="text" placeholder="Guess a player...">
+      <button id="submit">Guess</button>
+      <div id="wrong"></div>
+    </div>
+    <div style="flex: 1;" id="clues"></div>
+  </div>
+
+  <h2 id="message"></h2>
 
   <script>
-    let n = 0;
+    const totalClues = 6;
+let clues = [];
 
-    document.getElementById("next").addEventListener("click", async function () {
-      const response = await fetch("/api/clue?n=" + n);
-      const data = await response.json();
-      document.getElementById("clues").innerHTML += "<p>" + data.text + "</p>";
-      n = n + 1;
-    });
+function draw() {
+  let html = "";
+  for (let i = 0; i < totalClues; i++) {
+    if (i < clues.length) {
+      html += "<p>" + clues[i] + "</p>";
+    } else {
+      html += "<p>🔒</p>";
+    }
+  }
+  document.getElementById("clues").innerHTML = html;
+}
+
+async function loadClue() {
+  const response = await fetch("/api/clue?n=" + clues.length);
+  const data = await response.json();
+  clues.push(data.text);
+}
+
+async function start() {
+  await loadClue();
+  draw();
+}
+start();
   </script>
 </body>
 </html>
