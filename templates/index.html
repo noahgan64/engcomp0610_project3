@@ -2,98 +2,123 @@
 <html>
 <head>
   <title>Pick Six</title>
+  <style>
+    .columns {
+      display: flex;
+      gap: 40px;
+    }
+    .column {
+      flex: 1;
+    }
+    .result-box {
+      display: none;
+      background-color: #d9d9d9;
+      text-align: center;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .photo-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: #808080;
+      margin: 10px auto;
+    }
+  </style>
 </head>
 <body>
   <h1>Pick Six</h1>
 
-  <div style="display: flex; gap: 40px;">
-    <div style="flex: 1;">
+  <div class="columns">
+    <div class="column">
       <input id="guess" type="text" placeholder="Guess a player...">
       <button id="submit">Guess</button>
       <div id="wrong"></div>
     </div>
-    <div style="flex: 1;" id="clues"></div>
+    <div class="column" id="clues"></div>
   </div>
 
-  <div id="result" style="display: none; background: #d9d9d9; text-align: center; padding: 20px; margin-top: 20px;">
-  <h2 id="result-title"></h2>
-  <div style="width: 120px; height: 120px; border-radius: 50%; background: #808080; margin: 10px auto;"></div>
-  <p id="result-name"></p>
-  <p id="result-info"></p>
-  <p id="result-guesses"></p>
+  <div id="result" class="result-box">
+    <h2 id="result-title"></h2>
+    <div class="photo-circle"></div>
+    <p id="result-name"></p>
+    <p id="result-info"></p>
+    <p id="result-guesses"></p>
 </div>
 
   <script>
     const totalClues = 6;
-let clues = [];
-let wrongGuesses =[];
-let gameOver = false;
+    let clues = [];
+    let wrongGuesses =[];
+    let gameOver = false;
 
-function draw() {
-  let html = "";
-  for (let i = 0; i < totalClues; i++) {
-    if (i < clues.length) {
-      html += "<p>" + clues[i] + "</p>";
-    } else {
-      html += "<p>🔒</p>";
+    function draw() {
+      let html = "";
+      for (let i = 0; i < totalClues; i++) {
+        if (i < clues.length) {
+          html += "<p>" + clues[i] + "</p>";
+        } else {
+          html += "<p>🔒</p>";
+        }
+      }
+      document.getElementById("clues").innerHTML = html;
+
+      let wrongHtml = "";
+      for (const g of wrongGuesses) {
+        wrongHtml += "<p>❌ " + g + "</p>";
+      }
+      document.getElementById("wrong").innerHTML = wrongHtml;
     }
-  }
-  document.getElementById("clues").innerHTML = html;
 
-  let wrongHtml = "";
-  for (const g of wrongGuesses) {
-    wrongHtml += "<p>❌ " + g + "</p>";
-  }
-  document.getElementById("wrong").innerHTML = wrongHtml;
-}
+    async function showResult(won) {
+      const response = await fetch("/api/reveal");
+      const p = await response.json();
+      const count = won ? wrongGuesses.length + 1 : wrongGuesses.length;
 
-async function showResult(won) {
-  const response = await fetch("/api/reveal");
-  const p = await response.json();
-  const count = won ? wrongGuesses.length + 1 : wrongGuesses.length;
-
-  document.getElementById("result-title").innerText = won ? "Correct!" : "Almost...";
-  document.getElementById("result-name").innerText = p.name;
-  document.getElementById("result-info").innerText = p.position + " | " + p.jersey_number + " | " + p.teams;
-  document.getElementById("result-guesses").innerText = "Guesses: " + count;
-  document.getElementById("result").style.display = "block";
-}
+      document.getElementById("result-title").innerText = won ? "Correct!" : "Almost...";
+      document.getElementById("result-name").innerText = p.name;
+      document.getElementById("result-info").innerText = p.position + " | " + p.jersey_number + " | " + p.teams;
+      document.getElementById("result-guesses").innerText = "Guesses: " + count;
+      document.getElementById("result").style.display = "block";
+     }
 
 
-async function loadClue() {
-  const response = await fetch("/api/clue?n=" + clues.length);
-  const data = await response.json();
-  clues.push(data.text);
-}
-document.getElementById("submit").addEventListener("click", async function () {
-  if (gameOver) return;
-  const input = document.getElementById("guess");
-  const typed = input.value.trim();
-  if (typed === "") return;
+     async function loadClue() {
+        const response = await fetch("/api/clue?n=" + clues.length);
+        const data = await response.json();
+        clues.push(data.text);
+     }
 
-  const response = await fetch("/api/guess?name=" + encodeURIComponent(typed));
-  const data = await response.json();
-  input.value = "";
+     document.getElementById("submit").addEventListener("click", async function () {
+        if (gameOver) return;
+        const input = document.getElementById("guess");
+        const typed = input.value.trim();
+        if (typed === "") return;
 
-  if (data.correct) {
-    gameOver = true;
-    await showResult(true);
-  } else {
-    wrongGuesses.push(typed);
-    if (wrongGuesses.length >= totalClues) {
-      gameOver = true;
-      await showResult(false);
-    } else {
+        const response = await fetch("/api/guess?name=" + encodeURIComponent(typed));
+        const data = await response.json();
+        input.value = "";
+
+        if (data.correct) {
+          gameOver = true;
+          await showResult(true);
+        } else {
+          wrongGuesses.push(typed);
+          if (wrongGuesses.length >= totalClues) {
+            gameOver = true;
+            await showResult(false);
+        } else {
+          await loadClue();
+      }
+    }
+    draw();
+    });
+
+    async function start() {
       await loadClue();
+      draw();
     }
-  }
-  draw();
-});
-async function start() {
-  await loadClue();
-  draw();
-}
-start();
+    start();
   </script>
 </body>
 </html>
