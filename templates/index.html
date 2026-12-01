@@ -15,7 +15,13 @@
     <div style="flex: 1;" id="clues"></div>
   </div>
 
-  <h2 id="message"></h2>
+  <div id="result" style="display: none; background: #d9d9d9; text-align: center; padding: 20px; margin-top: 20px;">
+  <h2 id="result-title"></h2>
+  <div style="width: 120px; height: 120px; border-radius: 50%; background: #808080; margin: 10px auto;"></div>
+  <p id="result-name"></p>
+  <p id="result-info"></p>
+  <p id="result-guesses"></p>
+</div>
 
   <script>
     const totalClues = 6;
@@ -41,6 +47,19 @@ function draw() {
   document.getElementById("wrong").innerHTML = wrongHtml;
 }
 
+async function showResult(won) {
+  const response = await fetch("/api/reveal");
+  const p = await response.json();
+  const count = won ? wrongGuesses.length + 1 : wrongGuesses.length;
+
+  document.getElementById("result-title").innerText = won ? "Correct!" : "Almost...";
+  document.getElementById("result-name").innerText = p.name;
+  document.getElementById("result-info").innerText = p.position + " | " + p.jersey_number + " | " + p.teams;
+  document.getElementById("result-guesses").innerText = "Guesses: " + count;
+  document.getElementById("result").style.display = "block";
+}
+
+
 async function loadClue() {
   const response = await fetch("/api/clue?n=" + clues.length);
   const data = await response.json();
@@ -58,14 +77,15 @@ document.getElementById("submit").addEventListener("click", async function () {
 
   if (data.correct) {
     gameOver = true;
-    document.getElementById("message").innerText = "Correct! You got it in " + (wrongGuesses.length + 1) + " guesses.";
+    await showResult(true);
   } else {
     wrongGuesses.push(typed);
     if (wrongGuesses.length >= totalClues) {
       gameOver = true;
-      document.getElementById("message").innerText = "Almost..."
-    } else{}
-    await loadClue();
+      await showResult(false);
+    } else {
+      await loadClue();
+    }
   }
   draw();
 });

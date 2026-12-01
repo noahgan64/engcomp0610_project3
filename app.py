@@ -32,3 +32,13 @@ def guess():
     todays_player = players.iloc[date.today().toordinal() % len(players)]
     correct = typed == todays_player["name"].lower()
     return jsonify({"correct":correct})
+
+@app.route("/api/reveal")
+def reveal():
+    p = players.iloc[date.today().toordinal() % len(players)]
+    return jsonify({
+        "name": p["name"],
+        "position": p["position"],
+        "jersey_number": str(p["jersey_number"]).split(", ")[-1],
+        "teams": p["teams"].split(", ")[-1]
+    })
