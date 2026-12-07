@@ -94,6 +94,7 @@
     let clues = [];
     let wrongGuesses =[];
     let gameOver = false;
+    let didWin = false;
 
     function draw() {
       let html = "";
@@ -144,6 +145,7 @@
 
         if (data.correct) {
           gameOver = true;
+          didWin = true;
           await showResult(true);
         } else {
           wrongGuesses.push(typed);
@@ -154,14 +156,44 @@
           await loadClue();
       }
     }
+    saveGame();
     draw();
     });
 
+    function saveGame() {
+      const state = {
+        day: new Date().toDateString(),
+        clues: clues,
+        wrongGuesses: wrongGuesses,
+        gameOver: gameOver,
+        didWin: didWin
+      };
+      localStorage.setItem("pickSix", JSON.stringify(state));
+    }
+
     async function start() {
-      await loadClue();
+      const saved = localStorage.getItem("pickSix");
+      if (saved) {
+        const state = JSON.parse(saved);
+        if (state.day === new Date().toDateString()) {
+          clues = state.clues;
+          wrongGuesses = state.wrongGuesses;
+          gameOver = state.gameOver;
+          didWin = state.didWin;
+        }
+      }
+
+      if (clues.length === 0) {
+        await loadClue();
+      }
       draw();
+
+      if (gameOver) {
+        await showResult(didWin);
+      }
     }
     start();
+
   </script>
 
 </body>
