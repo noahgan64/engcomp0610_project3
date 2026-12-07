@@ -1,6 +1,9 @@
 from flask import Flask, jsonify, request, render_template
+#Flask : jsonify(translates python data to read in browser), request(lets code read user input), render_template(inserts python data into HTML file)
 import pandas as pd
+#Imports pandas and renames it in the file
 from datetime import date
+#Built-in, needed for new game each day
 
 app = Flask(__name__)
 players = pd.read_csv("data/players.csv")
