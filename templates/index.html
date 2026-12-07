@@ -37,12 +37,24 @@
       padding: 20px;
       z-index: 10;
     }
+    .start-button {
+      border-radius: 50px;
+      font-size: 2rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
   </style>
 </head>
 <body>
   <h1>Pick Six</h1>
 
   <button type="button" class="btn btn-outline-dark" data-toggle="modal" data-target="#howto">?</button>
+
+  <div id="start-screen" class="container text-center mt-5">
+    <button id="start-button" class="btn btn-secondary btn-lg btn-block start-button">Start</button>
+  </div>
+
+  <div id="game" class="d-none">
 
   <div class="columns">
     <div class="column">
@@ -59,6 +71,7 @@
     <p id="result-name"></p>
     <p id="result-info"></p>
     <p id="result-guesses"></p>
+</div>
 </div>
 
   <div class="modal fade" id="howto" tabindex="-1">
@@ -170,6 +183,13 @@
       };
       localStorage.setItem("pickSix", JSON.stringify(state));
     }
+
+    function showGame() {
+      document.getElementById("start-screen").classList.add("d-none");
+      document.getElementById("game").classList.remove("d-none");
+    }
+
+    document.getElementById("start-button").addEventListener("click", showGame);
 
     async function start() {
       const saved = localStorage.getItem("pickSix");
