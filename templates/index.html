@@ -55,12 +55,22 @@
       border: none;
       border-radius: 0;
     }
+    .help-button {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      padding: 0;
+    }
   </style>
 </head>
 <body>
-  <h1>Pick Six</h1>
-
-  <button type="button" class="btn btn-outline-dark" data-toggle="modal" data-target="#howto">?</button>
+  <div class="position-relative text-center py-3 mb-3">
+    <h1 class="mb-0">Pick Six</h1>
+    <button type="button" class="btn btn-outline-dark rounded-circle help-button" data-toggle="modal" data-target="#howto">?</button>
+  </div>
 
   <div id="start-screen" class="container text-center mt-5">
     <button id="start-button" class="btn btn-secondary btn-lg btn-block start-button">Start</button>
@@ -120,6 +130,14 @@
     let wrongGuesses =[];
     let gameOver = false;
     let didWin = false;
+    const labels = {
+      position: "Position",
+      career_stat: "Stat",
+      draft_year: "Draft year",
+      teams: "Team(s)",
+      college: "College",
+      jersey_number: "Jersey number"
+    };
 
     function draw() {
       let html = "";
@@ -155,7 +173,7 @@
      async function loadClue() {
         const response = await fetch("/api/clue?n=" + clues.length);
         const data = await response.json();
-        clues.push(data.text);
+        clues.push(labels[data.label] + ": " + data.text);
      }
 
      document.getElementById("submit").addEventListener("click", async function () {
