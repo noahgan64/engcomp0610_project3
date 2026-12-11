@@ -79,6 +79,7 @@
 
   <div class="columns">
     <div class="column">
+      <h5 class="text-center"><span id="guesses-left" class="badge badge-pill badge-dark"></span></h5>
       <input id="guess" type="text" class="form-control guess-input text-center mb-2" placeholder="Guess a player...">
       <button id="submit" class="btn btn-dark btn-block mb-3">Guess</button>
       <div id="wrong"></div>
@@ -155,6 +156,7 @@
         wrongHtml += '<div class="guess-row d-flex align-items-center px-3 py-2 mb-3"><span>❌</span><span class="flex-grow-1 text-center">' + g + '</span></div>';
       }
       document.getElementById("wrong").innerHTML = wrongHtml;
+      document.getElementById("guesses-left").innerText = "Guesses left: " + (totalClues - wrongGuesses.length);
     }
 
     async function showResult(won) {
