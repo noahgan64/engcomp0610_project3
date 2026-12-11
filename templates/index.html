@@ -43,6 +43,13 @@
       max-width: 500px;
       margin: 0 auto;
     }
+    .clue-pill {
+      background-color: #d9d9d9;
+      border-radius: 50px;
+    }
+    .guess-row {
+      background-color: #d9d9d9;
+    }
   </style>
 </head>
 <body>
@@ -113,16 +120,16 @@
       let html = "";
       for (let i = 0; i < totalClues; i++) {
         if (i < clues.length) {
-          html += "<p>" + clues[i] + "</p>";
+          html += '<div class="clue-pill text-center py-2 mb-3">' + clues[i] + '</div>';
         } else {
-          html += "<p>🔒</p>";
+          html += '<div class="clue-pill text-center py-2 mb-3">🔒</div>';
         }
       }
       document.getElementById("clues").innerHTML = html;
 
       let wrongHtml = "";
       for (const g of wrongGuesses) {
-        wrongHtml += "<p>❌ " + g + "</p>";
+        wrongHtml += '<div class="guess-row d-flex align-items-center px-3 py-2 mb-3"><span>❌</span><span class="flex-grow-1 text-center">' + g + '</span></div>';
       }
       document.getElementById("wrong").innerHTML = wrongHtml;
     }
