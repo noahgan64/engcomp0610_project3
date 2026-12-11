@@ -24,6 +24,7 @@
       border-radius: 50%;
       background-color: #808080;
       margin: 10px auto;
+      object-fit: cover;
     }
     .popup {
       display: none;
@@ -89,7 +90,7 @@
 
   <div id="result" class="result-box">
     <h2 id="result-title"></h2>
-    <div class="photo-circle"></div>
+    <img id="result-photo" class="photo-circle" src="" alt="Player photo">
     <p id="result-name"></p>
     <p id="result-info"></p>
     <p id="result-guesses"></p>
@@ -166,6 +167,7 @@
       document.getElementById("result-name").innerText = p.name;
       document.getElementById("result-info").innerText = p.position + " | " + p.jersey_number + " | " + p.teams;
       document.getElementById("result-guesses").innerText = "Guesses: " + count;
+      document.getElementById("result-photo").src = p.image;
       document.getElementById("result").style.display = "block";
      }
 

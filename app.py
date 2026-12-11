@@ -43,5 +43,6 @@ def reveal():
         "name": p["name"],
         "position": p["position"],
         "jersey_number": str(p["jersey_number"]).split(", ")[-1],
-        "teams": p["teams"].split(", ")[-1]
+        "teams": p["teams"].split(", ")[-1],
+        "image": "/static/images/" + p["name"].lower().replace(" ", "-") + ".jpg"
     })
