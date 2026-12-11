@@ -11,21 +11,6 @@
     .column {
       flex: 1;
     }
-    .result-box {
-      display: none;
-      background-color: #d9d9d9;
-      text-align: center;
-      padding: 20px;
-      margin-top: 20px;
-    }
-    .photo-circle {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background-color: #808080;
-      margin: 10px auto;
-      object-fit: cover;
-    }
     .popup {
       display: none;
       position: fixed;
@@ -65,6 +50,19 @@
       height: 44px;
       padding: 0;
     }
+    .result-box {
+      display: none;
+      background-color: #d9d9d9;
+    }
+    .photo-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: #808080;
+      margin: 10px auto;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -88,14 +86,15 @@
     <div class="column" id="clues"></div>
   </div>
 
-  <div id="result" class="result-box">
-    <h2 id="result-title"></h2>
-    <img id="result-photo" class="photo-circle" src="" alt="Player photo">
-    <p id="result-name"></p>
-    <p id="result-info"></p>
-    <p id="result-guesses"></p>
-</div>
-</div>
+  <div id="result" class="card result-box text-center mt-4">
+    <div class="card-body">
+      <h2 id="result-title" class="card-title"></h2>
+      <img id="result-photo" class="photo-circle" src="" alt="Player photo">
+      <p id="result-name" class="card-text font-weight-bold mb-1"></p>
+      <p id="result-info" class="card-text mb-1"></p>
+      <p id="result-guesses" class="card-text mb-0"></p>
+    </div>
+  </div>
 
   <div class="modal fade" id="howto" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
