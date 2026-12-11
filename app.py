@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request, render_template
-#Flask : jsonify(translates python data to read in browser), request(lets code read user input), render_template(inserts python data into HTML file)
+#Flask : jsonify(translates python data to read in browser), request(lets code read user input), render_template(sends template to brower)
 import pandas as pd
 #Imports pandas and renames it in the file
 from datetime import date
@@ -13,13 +13,6 @@ clue_order = ["position", "career_stat", "draft_year", "teams", "college", "jers
 def home():
     return render_template("index.html")
 
-@app.route("/api/puzzle")
-def puzzle():
-    day_number = date.today().toordinal()
-    row_number = day_number % len(players)
-    todays_player = players.iloc[row_number]
-    return jsonify({"position": todays_player["position"]})
-
 @app.route("/api/clue")
 def clue():
     n = int(request.args.get("n", 0))
@@ -32,7 +25,7 @@ def clue():
 @app.route("/api/guess")
 def guess():
     typed = request.args.get("name", "").strip().lower()
-    todays_player = players.iloc[date.today().toordinal() % len(players)]
+    todays_player = players.iloc[date.today().toordinal() % len(players)]#day number divided by player count, remainder picks today's row
     correct = typed == todays_player["name"].lower()
     return jsonify({"correct":correct})
 
@@ -46,3 +39,7 @@ def reveal():
         "teams": p["teams"].split(", ")[-1],
         "image": "/static/images/" + p["name"].lower().replace(" ", "-") + ".jpg"
     })
+
+@app.route("/api/names")
+def names():
+    return jsonify(sorted(players["name"].tolist()))

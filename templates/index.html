@@ -80,7 +80,9 @@
   <div class="columns">
     <div class="column">
       <h5 class="text-center"><span id="guesses-left" class="badge badge-pill badge-dark"></span></h5>
-      <input id="guess" type="text" class="form-control guess-input text-center mb-2" placeholder="Guess a player...">
+      <input id="guess" type="text" list="player-names" class="form-control guess-input text-center mb-2" placeholder="Guess a player...">
+      <datalist id="player-names"></datalist>
+      <small id="guess-error" class="text-danger d-block text-center mb-2"></small>
       <button id="submit" class="btn btn-dark btn-block mb-3">Guess</button>
       <div id="wrong"></div>
     </div>
@@ -140,6 +142,19 @@
       jersey_number: "Jersey number"
     };
 
+    let playerNames = [];
+
+    async function loadNames() {
+      const response = await fetch("/api/names");
+      playerNames = await response.json();
+      let options = "";
+      for (const n of playerNames) {
+        options += '<option value="' + n + '"></option>';
+      }
+      document.getElementById("player-names").innerHTML = options;
+    }
+
+
     function draw() {
       let html = "";
       for (let i = 0; i < totalClues; i++) {
@@ -185,6 +200,18 @@
         const typed = input.value.trim();
         if (typed === "") return;
 
+        let known = false;
+        for (const n of playerNames) {
+          if (n.toLowerCase() === typed.toLowerCase()) {
+            known = true;
+          }
+        }
+        if (!known) {
+          document.getElementById("guess-error").innerText = "Pick a player from the list.";
+          return;
+        }
+        document.getElementById("guess-error").innerText = "";
+
         const response = await fetch("/api/guess?name=" + encodeURIComponent(typed));
         const data = await response.json();
         input.value = "";
@@ -225,6 +252,7 @@
     document.getElementById("start-button").addEventListener("click", showGame);
 
     async function start() {
+      await loadNames();
       const saved = localStorage.getItem("pickSix");
       if (saved) {
         const state = JSON.parse(saved);
